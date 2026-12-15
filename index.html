@@ -3,58 +3,102 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101923">
 <title>PowerWatch</title>
 <style>
-body{background:#101923;color:white;font-family:Arial,sans-serif;margin:0}
-main{max-width:650px;margin:auto;padding:24px}
-h1{color:#65e1bd;font-size:38px}
-p{line-height:1.6}
-input,select{box-sizing:border-box;width:100%;padding:15px;margin:8px 0;background:#20303d;color:white;border:1px solid #526575;border-radius:10px}
-article{background:#1a2936;padding:20px;margin:15px 0;border-radius:12px}
-a{color:#65e1bd}
+*{box-sizing:border-box}
+body{margin:0;background:#101923;color:#fff;font-family:Arial,sans-serif}
+main{max-width:850px;margin:auto;padding:22px}
+header{padding:25px 0}
+.logo{font-size:38px;font-weight:bold;color:#65e1bd}
 small,footer{color:#a9bdca}
+p{line-height:1.6}
+button,input,select{font-size:16px;padding:14px;border:1px solid #526575;border-radius:10px;background:#20303d;color:white}
+input,select{width:100%;margin:8px 0}
+button{cursor:pointer;margin:4px}
+article{background:#1a2936;border:1px solid #304653;padding:20px;margin:14px 0;border-radius:14px}
+a{color:#65e1bd}
+.banner{background:#20303d;padding:20px;border-radius:14px;margin:20px 0}
+footer{padding:25px 0}
 </style>
 </head>
 <body>
 <main>
+<header>
 <small>INDEPENDENT GLOBAL PLATFORM</small>
-<h1>PowerWatch</h1>
+<div class="logo">◉ PowerWatch</div>
 <p>Follow the money. Question the power.</p>
 <p>Transparency. Truth. Human Rights.</p>
-<input id="q" placeholder="Søk etter tema eller kilde">
+<button onclick="changeLang('no')">🇳🇴 Norsk</button>
+<button onclick="changeLang('en')">🇬🇧 English</button>
+</header>
+<div class="banner">
+<h2 id="welcome"></h2>
+<p id="intro"></p>
+<a href="https://georgieprince.substack.com" target="_blank" rel="noopener noreferrer" id="blog"></a>
+</div>
+<input id="q">
 <select id="region">
-<option>Alle</option>
-<option>Norge</option>
-<option>Europa</option>
-<option>Verden</option>
+<option value="all">Alle</option>
+<option value="no">Norge</option>
+<option value="eu">Europa</option>
+<option value="world">Verden</option>
 </select>
+<p id="count"></p>
 <section id="items"></section>
 <footer>
 <p>Founded by George Nyarko</p>
 <p>PowerWatch © 2026</p>
-<p>Independent information platform.</p>
+<p id="principle"></p>
+<small>Version 2.0</small>
 </footer>
 </main>
 <script>
+let lang="no";
 const data=[
-["Norge","Offentlige dokumenter","eInnsyn","https://einnsyn.no"],
-["Norge","Statens pengebruk","Riksrevisjonen","https://www.riksrevisjonen.no"],
-["Norge","Politisk makt","Stortinget","https://www.stortinget.no"],
-["Europa","Lobbyvirksomhet","EU Transparency Register","https://transparency-register.europa.eu"],
-["Europa","Menneskerettigheter","European Court of Human Rights","https://hudoc.echr.coe.int"],
-["Verden","Pengestrømmer","ICIJ Offshore Leaks","https://offshoreleaks.icij.org"],
-["Verden","Menneskerettigheter","United Nations","https://www.ohchr.org"],
-["Verden","Korrupsjon","Transparency International","https://www.transparency.org"]
+["no","Offentlige dokumenter","Public documents","eInnsyn","https://einnsyn.no"],
+["no","Statens pengebruk","Government spending","Riksrevisjonen","https://www.riksrevisjonen.no"],
+["no","Politisk makt","Political power","Stortinget","https://www.stortinget.no"],
+["no","Offisiell statistikk","Official statistics","SSB","https://www.ssb.no"],
+["no","Selskaper og eierskap","Companies and ownership","Brønnøysundregistrene","https://www.brreg.no"],
+["eu","Lobbyvirksomhet","Lobbying","EU Transparency Register","https://transparency-register.europa.eu"],
+["eu","Menneskerettigheter","Human rights","European Court of Human Rights","https://hudoc.echr.coe.int"],
+["eu","Offentlige dokumenter","Public documents","European Parliament","https://www.europarl.europa.eu"],
+["world","Pengestrømmer","Financial networks","ICIJ Offshore Leaks","https://offshoreleaks.icij.org"],
+["world","Menneskerettigheter","Human rights","United Nations","https://www.ohchr.org"],
+["world","Korrupsjon","Corruption","Transparency International","https://www.transparency.org"],
+["world","Global økonomi","Global economy","World Bank Open Data","https://data.worldbank.org"],
+["world","Internasjonale undersøkelser","International investigations","ICIJ","https://www.icij.org"],
+["world","Militære utgifter","Military expenditure","SIPRI","https://www.sipri.org"],
+["world","Offentlig integritet","Public integrity","OECD","https://www.oecd.org"]
 ];
-function render(){
-const q=document.getElementById("q").value.toLowerCase();
-const region=document.getElementById("region").value;
-const matches=data.filter(d=>(region==="Alle"||d[0]===region)&&d.join(" ").toLowerCase().includes(q));
-document.getElementById("items").innerHTML=matches.map(d=>'<article><small>'+d[0]+'</small><h2>'+d[1]+'</h2><p>'+d[2]+'</p><a href="'+d[3]+'" target="_blank" rel="noopener noreferrer">Åpne originalkilde →</a></article>').join("")||"<p>Ingen treff.</p>";
-}
-document.getElementById("q").oninput=render;
-document.getElementById("region").onchange=render;
+const $=id=>document.getElementById(id);
+function changeLang(l){
+lang=l;
+document.documentElement.lang=l;
+const no=l==="no";
+$("welcome").textContent=no?"Kunnskap er makt":"Knowledge is power";
+$("intro").textContent=no?"Undersøk offentlige kilder, økonomiske forbindelser og menneskerettigheter. Dokumentasjon fremfor spekulasjoner.":"Explore public sources, financial networks and human rights. Evidence before speculation.";
+$("blog").textContent=no?"Les mine artikler på Substack →":"Read my articles on Substack →";
+$("q").placeholder=no?"Søk etter tema eller kilde":"Search topics or sources";
+["all","no","eu","world"].forEach((v,i)=>{
+$("region").options[i].textContent=(no?["Alle","Norge","Europa","Verden"]:["All","Norway","Europe","World"])[i];
+});
+$("principle").textContent=no?"Ingen over loven. Ingen over menneskeverdet.":"Nobody above the law. Human dignity for all.";
 render();
+}
+function render(){
+const no=lang==="no";
+const names=no?{no:"Norge",eu:"Europa",world:"Verden"}:{no:"Norway",eu:"Europe",world:"World"};
+const q=$("q").value.toLowerCase().trim();
+const r=$("region").value;
+const matches=data.filter(d=>(r==="all"||d[0]===r)&&(d.join(" ")+" "+names[d[0]]).toLowerCase().includes(q));
+$("count").textContent=matches.length+(no?" kilder":" sources");
+$("items").innerHTML=matches.map(d=>'<article><small>'+names[d[0]]+'</small><h2>'+d[no?1:2]+'</h2><p>'+d[3]+'</p><a href="'+d[4]+'" target="_blank" rel="noopener noreferrer">'+(no?"Åpne originalkilde":"Open original source")+' →</a></article>').join("")||'<p>'+(no?"Ingen treff":"No results")+'</p>';
+}
+$("q").oninput=render;
+$("region").onchange=render;
+changeLang("no");
 </script>
 </body>
 </html>
