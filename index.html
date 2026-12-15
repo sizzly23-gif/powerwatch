@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerWatch</title>
+<style>
+body{background:#101923;color:white;font-family:Arial,sans-serif;margin:0}
+main{max-width:650px;margin:auto;padding:24px}
+h1{color:#65e1bd;font-size:38px}
+p{line-height:1.6}
+input,select{box-sizing:border-box;width:100%;padding:15px;margin:8px 0;background:#20303d;color:white;border:1px solid #526575;border-radius:10px}
+article{background:#1a2936;padding:20px;margin:15px 0;border-radius:12px}
+a{color:#65e1bd}
+small,footer{color:#a9bdca}
+</style>
+</head>
+<body>
+<main>
+<small>INDEPENDENT GLOBAL PLATFORM</small>
+<h1>PowerWatch</h1>
+<p>Follow the money. Question the power.</p>
+<p>Transparency. Truth. Human Rights.</p>
+<input id="q" placeholder="Søk etter tema eller kilde">
+<select id="region">
+<option>Alle</option>
+<option>Norge</option>
+<option>Europa</option>
+<option>Verden</option>
+</select>
+<section id="items"></section>
+<footer>
+<p>Founded by George Nyarko</p>
+<p>PowerWatch © 2026</p>
+<p>Independent information platform.</p>
+</footer>
+</main>
+<script>
+const data=[
+["Norge","Offentlige dokumenter","eInnsyn","https://einnsyn.no"],
+["Norge","Statens pengebruk","Riksrevisjonen","https://www.riksrevisjonen.no"],
+["Norge","Politisk makt","Stortinget","https://www.stortinget.no"],
+["Europa","Lobbyvirksomhet","EU Transparency Register","https://transparency-register.europa.eu"],
+["Europa","Menneskerettigheter","European Court of Human Rights","https://hudoc.echr.coe.int"],
+["Verden","Pengestrømmer","ICIJ Offshore Leaks","https://offshoreleaks.icij.org"],
+["Verden","Menneskerettigheter","United Nations","https://www.ohchr.org"],
+["Verden","Korrupsjon","Transparency International","https://www.transparency.org"]
+];
+function render(){
+const q=document.getElementById("q").value.toLowerCase();
+const region=document.getElementById("region").value;
+const matches=data.filter(d=>(region==="Alle"||d[0]===region)&&d.join(" ").toLowerCase().includes(q));
+document.getElementById("items").innerHTML=matches.map(d=>'<article><small>'+d[0]+'</small><h2>'+d[1]+'</h2><p>'+d[2]+'</p><a href="'+d[3]+'" target="_blank" rel="noopener noreferrer">Åpne originalkilde →</a></article>').join("")||"<p>Ingen treff.</p>";
+}
+document.getElementById("q").oninput=render;
+document.getElementById("region").onchange=render;
+render();
+</script>
+</body>
+</html>
