@@ -184,6 +184,59 @@ $("q").oninput=render;
 $("region").onchange=render;
 $("category").onchange=render;
 setLang("no");
+</script> <script>
+const info = document.createElement("section");
+info.className = "banner";
+info.innerHTML = `
+<button id="pwShare" style="width:100%;background:#65e1bd;color:#101923;font-weight:bold"></button>
+<p id="pwStatus"></p>
+<details>
+<summary id="pwAbout"></summary>
+<p id="pwAboutText"></p>
+<p>Founder: George Nyarko</p>
+</details>
+<details>
+<summary id="pwRules"></summary>
+<p id="pwRulesText"></p>
+</details>
+<details>
+<summary id="pwPrivacy"></summary>
+<p id="pwPrivacyText"></p>
+</details>
+<details>
+<summary id="pwContact"></summary>
+<p><a href="https://georgieprince.substack.com" target="_blank" rel="noopener noreferrer">George Nyarko - Substack</a></p>
+</details>`;
+document.querySelector("footer").before(info);
+
+function updateInfo(){
+const n=document.documentElement.lang==="no";
+$("pwShare").textContent=n?"Del PowerWatch":"Share PowerWatch";
+$("pwAbout").textContent=n?"Om PowerWatch":"About PowerWatch";
+$("pwAboutText").textContent=n?"Uavhengig informasjonsplattform grunnlagt i 2026. Kunnskap, åpenhet og menneskerettigheter.":"Independent information platform founded in 2026. Knowledge, transparency and human rights.";
+$("pwRules").textContent=n?"Redaksjonelle prinsipper":"Editorial principles";
+$("pwRulesText").textContent=n?"Dokumentasjon fremfor spekulasjoner. Skill mellom fakta og meninger. Korriger feil.":"Evidence before speculation. Distinguish facts from opinions. Correct errors.";
+$("pwPrivacy").textContent=n?"Personvern":"Privacy";
+$("pwPrivacyText").textContent=n?"Ingen brukerkonto eller egne sporingsverktøy. Søk filtreres lokalt. GitHub Pages kan behandle tekniske besøksdata. Eksterne nettsteder har egne personvernregler.":"No user account or built-in tracking tools. Searches are filtered locally. GitHub Pages may process technical visitor data. External websites have their own privacy policies.";
+$("pwContact").textContent=n?"Kontakt via Substack":"Contact via Substack";
+}
+new MutationObserver(updateInfo).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+updateInfo();
+
+$("pwShare").onclick=async()=>{
+const url="https://sizzly23-gif.github.io/powerwatch/";
+try{
+if(navigator.share){
+await navigator.share({title:"PowerWatch",url:url});
+}else{
+await navigator.clipboard.writeText(url);
+$("pwStatus").textContent=document.documentElement.lang==="no"?"Lenken er kopiert!":"Link copied!";
+}
+}catch(e){
+if(e.name!=="AbortError")$("pwStatus").textContent=url;
+}
+};
+document.querySelector("footer small").textContent="Version 3.1";
 </script>
 </body>
 </html>
