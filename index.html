@@ -4,101 +4,186 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101923">
-<title>PowerWatch</title>   <link rel="icon" type="image/svg+xml" href="icon.svg"> <link rel="manifest" href="manifest.json">
+<title>PowerWatch</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101923;color:#fff;font-family:Arial,sans-serif}
-main{max-width:850px;margin:auto;padding:22px}
+main{max-width:1000px;margin:auto;padding:20px}
 header{padding:25px 0}
-.logo{font-size:38px;font-weight:bold;color:#65e1bd}
-small,footer{color:#a9bdca}
+.logo{display:flex;align-items:center;gap:12px;font-size:34px;font-weight:bold;color:#65e1bd}
+.logo img{width:54px;height:54px}
 p{line-height:1.6}
-button,input,select{font-size:16px;padding:14px;border:1px solid #526575;border-radius:10px;background:#20303d;color:white}
-input,select{width:100%;margin:8px 0}
-button{cursor:pointer;margin:4px}
-article{background:#1a2936;border:1px solid #304653;padding:20px;margin:14px 0;border-radius:14px}
+small,footer{color:#a9bdca}
 a{color:#65e1bd}
-.banner{background:#20303d;padding:20px;border-radius:14px;margin:20px 0}
+button,input,select{font-size:16px;padding:14px;background:#20303d;color:white;border:1px solid #526575;border-radius:10px}
+button{cursor:pointer;margin:4px}
+input,select{width:100%;margin:7px 0}
+article,.banner{background:#1a2936;border:1px solid #304653;border-radius:14px;padding:20px;margin:15px 0}
+article h2{font-size:21px}
 footer{padding:25px 0}
+#items{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+#items article{margin:0}
 </style>
 </head>
 <body>
 <main>
 <header>
 <small>INDEPENDENT GLOBAL PLATFORM</small>
-<div class="logo">◉ PowerWatch</div>
+<div class="logo"><img src="icon.svg" alt="">PowerWatch</div>
 <p>Follow the money. Question the power.</p>
 <p>Transparency. Truth. Human Rights.</p>
-<button onclick="changeLang('no')">🇳🇴 Norsk</button>
-<button onclick="changeLang('en')">🇬🇧 English</button>
+<button onclick="setLang('no')">🇳🇴 Norsk</button>
+<button onclick="setLang('en')">🇬🇧 English</button>
 </header>
 <div class="banner">
 <h2 id="welcome"></h2>
 <p id="intro"></p>
-<a href="https://georgieprince.substack.com" target="_blank" rel="noopener noreferrer" id="blog"></a>
+<a id="blog" href="https://georgieprince.substack.com" target="_blank" rel="noopener noreferrer"></a>
 </div>
-<input id="q">
-<select id="region">
-<option value="all">Alle</option>
-<option value="no">Norge</option>
-<option value="eu">Europa</option>
-<option value="world">Verden</option>
-</select>
-<p id="count"></p>
+<input id="q" aria-label="Search">
+<select id="region" aria-label="Region"></select>
+<select id="category" aria-label="Category"></select>
+<p id="count" aria-live="polite"></p>
 <section id="items"></section>
 <footer>
+<p id="notice"></p>
 <p>Founded by George Nyarko</p>
 <p>PowerWatch © 2026</p>
 <p id="principle"></p>
-<small>Version 2.0</small>
+<small>Version 3.0</small>
 </footer>
 </main>
 <script>
 let lang="no";
+const regions={
+all:["Alle regioner","All regions"],
+no:["Norge","Norway"],
+eu:["Europa","Europe"],
+af:["Afrika","Africa"],
+as:["Asia","Asia"],
+am:["Amerika","Americas"],
+me:["Midtøsten","Middle East"],
+world:["Verden","Global"]
+};
+const categories={
+all:["Alle kategorier","All categories"],
+news:["Nyheter","News"],
+money:["Økonomi og pengestrømmer","Money and finance"],
+power:["Politisk makt","Political power"],
+rights:["Menneskerettigheter","Human rights"],
+docs:["Offentlige dokumenter","Public documents"],
+corruption:["Korrupsjon","Corruption"],
+stats:["Statistikk","Statistics"],
+investigation:["Undersøkelser","Investigations"]
+};
 const data=[
-["no","Offentlige dokumenter","Public documents","eInnsyn","https://einnsyn.no"],
-["no","Statens pengebruk","Government spending","Riksrevisjonen","https://www.riksrevisjonen.no"],
-["no","Politisk makt","Political power","Stortinget","https://www.stortinget.no"],
-["no","Offisiell statistikk","Official statistics","SSB","https://www.ssb.no"],
-["no","Selskaper og eierskap","Companies and ownership","Brønnøysundregistrene","https://www.brreg.no"],
-["eu","Lobbyvirksomhet","Lobbying","EU Transparency Register","https://transparency-register.europa.eu"],
-["eu","Menneskerettigheter","Human rights","European Court of Human Rights","https://hudoc.echr.coe.int"],
-["eu","Offentlige dokumenter","Public documents","European Parliament","https://www.europarl.europa.eu"],
-["world","Pengestrømmer","Financial networks","ICIJ Offshore Leaks","https://offshoreleaks.icij.org"],
-["world","Menneskerettigheter","Human rights","United Nations","https://www.ohchr.org"],
-["world","Korrupsjon","Corruption","Transparency International","https://www.transparency.org"],
-["world","Global økonomi","Global economy","World Bank Open Data","https://data.worldbank.org"],
-["world","Internasjonale undersøkelser","International investigations","ICIJ","https://www.icij.org"],
-["world","Militære utgifter","Military expenditure","SIPRI","https://www.sipri.org"],
-["world","Offentlig integritet","Public integrity","OECD","https://www.oecd.org"]
+["no","docs","eInnsyn","https://einnsyn.no"],
+["no","money","Riksrevisjonen","https://www.riksrevisjonen.no"],
+["no","power","Stortinget","https://www.stortinget.no"],
+["no","stats","SSB","https://www.ssb.no"],
+["no","money","Brønnøysundregistrene","https://www.brreg.no"],
+["no","money","Norges Bank","https://www.norges-bank.no"],
+["no","money","Oljefondet / NBIM","https://www.nbim.no"],
+["no","docs","Lovdata","https://lovdata.no"],
+["eu","power","EU Transparency Register","https://transparency-register.europa.eu"],
+["eu","rights","European Court of Human Rights","https://hudoc.echr.coe.int"],
+["eu","docs","European Parliament","https://www.europarl.europa.eu"],
+["eu","stats","Eurostat","https://ec.europa.eu/eurostat"],
+["af","power","African Union","https://au.int"],
+["af","money","African Development Bank","https://www.afdb.org"],
+["af","rights","African Commission on Human and Peoples Rights","https://achpr.au.int"],
+["af","news","Africanews","https://www.africanews.com"],
+["af","news","AllAfrica","https://allafrica.com"],
+["as","power","ASEAN","https://asean.org"],
+["as","money","Asian Development Bank","https://www.adb.org"],
+["as","news","NHK World","https://www3.nhk.or.jp/nhkworld"],
+["am","docs","US Congress","https://www.congress.gov"],
+["am","money","USAspending","https://www.usaspending.gov"],
+["am","power","Organization of American States","https://www.oas.org"],
+["am","rights","Inter-American Commission on Human Rights","https://www.oas.org/en/iachr/"],
+["me","news","Al Jazeera","https://www.aljazeera.com"],
+["me","news","Middle East Eye","https://www.middleeasteye.net"],
+["world","news","Reuters","https://www.reuters.com/world/"],
+["world","news","Associated Press","https://apnews.com"],
+["world","news","BBC News","https://www.bbc.com/news"],
+["world","news","France 24","https://www.france24.com/en/"],
+["world","money","ICIJ Offshore Leaks","https://offshoreleaks.icij.org"],
+["world","rights","United Nations OHCHR","https://www.ohchr.org"],
+["world","corruption","Transparency International","https://www.transparency.org"],
+["world","money","World Bank Open Data","https://data.worldbank.org"],
+["world","investigation","ICIJ","https://www.icij.org"],
+["world","money","SIPRI","https://www.sipri.org"],
+["world","corruption","OECD","https://www.oecd.org"],
+["world","rights","Amnesty International","https://www.amnesty.org"],
+["world","rights","Human Rights Watch","https://www.hrw.org"],
+["world","investigation","OCCRP","https://www.occrp.org"],
+["world","money","OpenCorporates","https://opencorporates.com"],
+["world","money","International Monetary Fund","https://www.imf.org"]
 ];
 const $=id=>document.getElementById(id);
-function changeLang(l){
+function fill(id,obj){
+const old=$(id).value||"all";
+$(id).replaceChildren();
+Object.entries(obj).forEach(([key,value])=>{
+const option=document.createElement("option");
+option.value=key;
+option.textContent=value[lang==="no"?0:1];
+$(id).appendChild(option);
+});
+$(id).value=old;
+}
+function setLang(l){
 lang=l;
 document.documentElement.lang=l;
 const no=l==="no";
 $("welcome").textContent=no?"Kunnskap er makt":"Knowledge is power";
-$("intro").textContent=no?"Undersøk offentlige kilder, økonomiske forbindelser og menneskerettigheter. Dokumentasjon fremfor spekulasjoner.":"Explore public sources, financial networks and human rights. Evidence before speculation.";
+$("intro").textContent=no?"Undersøk verden gjennom åpne kilder. Dokumentasjon fremfor spekulasjoner.":"Explore the world through public sources. Evidence before speculation.";
 $("blog").textContent=no?"Les mine artikler på Substack →":"Read my articles on Substack →";
-$("q").placeholder=no?"Søk etter tema eller kilde":"Search topics or sources";
-["all","no","eu","world"].forEach((v,i)=>{
-$("region").options[i].textContent=(no?["Alle","Norge","Europa","Verden"]:["All","Norway","Europe","World"])[i];
-});
-$("principle").textContent=no?"Ingen over loven. Ingen over menneskeverdet.":"Nobody above the law. Human dignity for all.";
+$("q").placeholder=no?"Søk etter tema, region eller kilde":"Search topics, regions or sources";
+$("notice").textContent=no?"PowerWatch lenker til eksterne kilder. Sammenlign informasjon og vurder kildene kritisk.":"PowerWatch links to external sources. Compare information and evaluate sources critically.";
+$("principle").textContent=no?"Ingen over loven. Menneskeverd for alle.":"Nobody above the law. Human dignity for all.";
+fill("region",regions);
+fill("category",categories);
 render();
 }
 function render(){
 const no=lang==="no";
-const names=no?{no:"Norge",eu:"Europa",world:"Verden"}:{no:"Norway",eu:"Europe",world:"World"};
+const i=no?0:1;
 const q=$("q").value.toLowerCase().trim();
 const r=$("region").value;
-const matches=data.filter(d=>(r==="all"||d[0]===r)&&(d.join(" ")+" "+names[d[0]]).toLowerCase().includes(q));
+const c=$("category").value;
+const matches=data.filter(d=>{
+const terms=[...d,...regions[d[0]],...categories[d[1]]].join(" ").toLowerCase();
+return(r==="all"||r===d[0])&&(c==="all"||c===d[1])&&q.split(/\s+/).every(word=>terms.includes(word));
+});
 $("count").textContent=matches.length+(no?" kilder":" sources");
-$("items").innerHTML=matches.map(d=>'<article><small>'+names[d[0]]+'</small><h2>'+d[no?1:2]+'</h2><p>'+d[3]+'</p><a href="'+d[4]+'" target="_blank" rel="noopener noreferrer">'+(no?"Åpne originalkilde":"Open original source")+' →</a></article>').join("")||'<p>'+(no?"Ingen treff":"No results")+'</p>';
+$("items").replaceChildren();
+matches.forEach(d=>{
+const a=document.createElement("article");
+const region=document.createElement("small");
+region.textContent=regions[d[0]][i];
+const title=document.createElement("h2");
+title.textContent=categories[d[1]][i];
+const name=document.createElement("p");
+name.textContent=d[2];
+const link=document.createElement("a");
+link.href=d[3];
+link.target="_blank";
+link.rel="noopener noreferrer";
+link.textContent=no?"Åpne originalkilde →":"Open original source →";
+a.append(region,title,name,link);
+$("items").appendChild(a);
+});
+if(!matches.length){
+$("items").textContent=no?"Ingen treff.":"No results.";
+}
 }
 $("q").oninput=render;
 $("region").onchange=render;
-changeLang("no");
+$("category").onchange=render;
+setLang("no");
 </script>
 </body>
 </html>
