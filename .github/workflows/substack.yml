@@ -27,7 +27,7 @@ jobs:
           request = urllib.request.Request(
               url,
               headers={"User-Agent": "PowerWatch/1.0"}
-          )
+          )headers={"User-Agent": "Mozilla/5.0", "Accept": "application/rss+xml, application/xml, */*"}
 
           with urllib.request.urlopen(request, timeout=30) as response:
               root = ET.fromstring(response.read())
