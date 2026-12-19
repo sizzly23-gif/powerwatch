@@ -2,8 +2,9 @@ name: PowerWatch Auto Feed
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17,47 * * * *'
+  #schedule:
+      #schedule:
+    #- cron: '17,47 * * * *'- cron: '17,47 * * * *'
 
 permissions:
   contents: write
