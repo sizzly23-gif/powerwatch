@@ -1,6 +1,12 @@
 name: PowerWatch Auto Feed
 
-on:
+on:on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
   workflow_dispatch:
   #schedule:
       #schedule:
